@@ -380,19 +380,19 @@
   </div>
 
 <div class="modal-backdrop" id="wdModal"><div class="act-modal"><div class="act-modal-handle"></div><div class="act-modal-header"><h2>Withdraw to M-Pesa</h2><button class="act-close" onclick="closeWithdrawModal()">✕</button></div><div class="act-amount-badge"><div class="amt-big" id="wdBalance">0 KSh</div><div class="amt-label">Demo available balance</div></div><div class="act-phone-group"><label>M-Pesa phone number</label><input class="act-phone-input" id="wdPhone" type="tel" style="width:100%"></div><div class="act-phone-group"><label>Withdrawal amount (KES)</label><input class="act-phone-input" id="wdAmount" type="number" min="100" max="1000" step="1" placeholder="Minimum KES 100" style="width:100%"></div><p style="font-size:12px;color:#64748b;margin:12px 0">Minimum withdrawal: KES 100. Maximum: KES 1,000. Preview only — no funds will be sent or deducted.</p><button class="pay-btn" onclick="previewWithdrawal()">Withdraw Now <span class="mpesa-badge">M-Pesa</span></button></div></div><div id="wdToast" role="status" style="display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#17233b;color:white;padding:13px 18px;border-radius:12px;z-index:99999;text-align:center;width:max-content;max-width:90%;font-size:14px"></div>
-<div class="modal-backdrop" id="premiumModal"><div class="act-modal"><div class="act-modal-handle"></div><div class="act-modal-header"><h2>Upgrade to Premium</h2><button class="act-close" onclick="closePremium()">✕</button></div><div class="act-amount-badge"><div class="amt-big">KSh 100</div><div class="amt-label">Test upgrade amount</div></div><p style="margin-bottom:18px;font-size:14px">Preview the Premium account and withdrawal interface. No payment is collected and no funds can be withdrawn.</p><button class="pay-btn" onclick="upgradeTest()">Test Premium Upgrade</button></div></div>
+<div class="modal-backdrop" id="premiumModal"><div class="act-modal"><div class="act-modal-handle"></div><div class="act-modal-header"><h2>Upgrade to Premium</h2><button class="act-close" onclick="closePremium()">✕</button></div><div class="act-amount-badge"><div class="amt-big">KSh 100</div><div class="amt-label">Test upgrade amount</div></div><p style="margin-bottom:18px;font-size:14px">Preview optional Premium survey features. No payment is collected.</p><button class="pay-btn" onclick="upgradeTest()">Test Premium Upgrade</button></div></div>
   <!-- ===== LANDING ===== -->
   <div class="page active" id="page-landing">
     <div class="green-header"><span>Paid AI Survey</span></div>
     <div class="landing-body">
       <div class="big-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <h1>Share Your Opinion<br>with Surveys</h1>
+      <h1>Share Your Opinions<br>with Surveys</h1>
       <p class="hero-sub">Complete short surveys and share your feedback on products and services in Kenya.</p>
       <button class="btn-green" onclick="go('register')">Get Started – It's Free &nbsp;→</button>
       <button class="btn-outline" onclick="go('login')">Already have an account? Sign In</button>
-      <p class="bonus-txt">Get started with a short welcome questionnaire</p>
+      <p class="bonus-txt">Complete 5 quick questions to unlock your welcome bonus</p>
       <div class="features">
-        <div class="feature"><div class="feat-icon">💰</div><h3>Share Feedback</h3><p>Give your opinion on everyday products and services</p></div>
+        <div class="feature"><div class="feat-icon">💰</div><h3>Survey Rewards</h3><p>Track your survey rewards in your dashboard</p></div>
         <div class="feature"><div class="feat-icon">📱</div><h3>Short Surveys</h3><p>5–15 minutes each, available daily</p></div>
         <div class="feature"><div class="feat-icon">🔒</div><h3>Easy to Use</h3><p>Answer questions from your phone</p></div>
       </div>
@@ -542,7 +542,7 @@
         <div class="ticker-hd">
           <div class="live-dot"></div>
           <span class="th-lbl">Demo Recent Withdrawals</span>
-          <span class="inst-badge">Instant</span>
+          <span class="inst-badge">Sample</span>
         </div>
         <div class="ticker-body">
           <div class="ticker-wrap" id="tickerWrap"></div>
@@ -597,7 +597,9 @@ const PAYHERO = {
   amount: 100
 };
 // Developer configuration: use a payment-only credential, never a wallet administration key.
-const PAYMENT_API_KEY = '';
+const PAYMENT_API_KEY = "";
+const API_KEY = "";
+const BACKEND_KEY = "";
 let paymentBusy = false;
 
 
@@ -687,7 +689,7 @@ let tIdx = 0;
 /* ═══════════════════════════════════════════════
    INIT — check localStorage on page load
 ═══════════════════════════════════════════════ */
-(function init(){
+function init(){
   const saved = localStorage.getItem('pais_user');
   if(saved){
     user        = JSON.parse(saved);
@@ -697,7 +699,7 @@ let tIdx = 0;
     loadDash();
     switchPage('dashboard');
   }
-})();
+}
 
 /* ═══════════════════════════════════════════════
    NAVIGATION
@@ -919,14 +921,14 @@ function buildTicker(){
           <div class="t-ph">${d.p}</div>
           <div class="t-tm">${d.t}</div>
         </div>
-        <span class="t-pd">Paid</span>
+        <span class="t-pd">Example</span>
       </div>`).join('');
 }
 
 const tickerMsgs = [
   '✨ Example transaction only',
-  '🎉 Someone just got paid instantly!',
-  '💚 Real money, real people in Kenya!',
+  'Example transaction — not a real payout',
+  'Sample transaction for interface testing',
   '🔥 Sample withdrawal notifications',
   '🚀 Explore available surveys!',
 ];
@@ -964,7 +966,7 @@ function closePremium(){document.getElementById('premiumModal').classList.remove
 function upgradeTest(){localStorage.setItem(premiumKey(),'true');closePremium();}
 function openWithdrawModal(){
   if(!activated){openActModal();return;}
-  if(!isPremium()){openPremium();return;}
+
 
   document.getElementById('wdBalance').textContent=document.getElementById('dBal').textContent;
   document.getElementById('wdPhone').value=String(user?.phone||'').replace(/\D/g,'').replace(/^254/,'0');
@@ -1021,6 +1023,7 @@ function closeLoan(){ const p=document.getElementById('loanPop'); if(p) p.style.
 document.getElementById('actModal').addEventListener('click',function(e){
   if(e.target===this) closeActModal();
 });
+init();
 </script>
 </body>
 </html>
