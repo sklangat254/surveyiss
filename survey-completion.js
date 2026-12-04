@@ -1,22 +1,2 @@
-// Call only after a demo survey is successfully completed.
-
-function recordSurveyCompletion() {
-    const user = JSON.parse(
-        localStorage.getItem('pais_user') || 'null'
-    );
-
-    if (!user || localStorage.getItem('pais_activated') !== 'true') {
-        return;
-    }
-
-    const key = 'pais_demo_completed_' +
-        String(user.email || '').toLowerCase();
-
-    const completed = new Set(
-        JSON.parse(localStorage.getItem(key) || '[]')
-    );
-
-    completed.add(location.pathname.split('/').pop());
-
-    localStorage.setItem(key, JSON.stringify([...completed]));
-}
+function demoUser(){try{return JSON.parse(localStorage.getItem('pais_user')||'null')}catch{return null}}
+function recordSurveyCompletion(id,amount){const u=demoUser();if(!u||localStorage.getItem('pais_activated')!=='true')return false;const k='pais_demo_completed_'+String(u.email||'').toLowerCase();let a=JSON.parse(localStorage.getItem(k)||'[]');if(!a.includes(id)){a.push(id);localStorage.setItem(k,JSON.stringify(a));}return true;}
