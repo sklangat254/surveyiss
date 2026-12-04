@@ -320,6 +320,7 @@
 </style>
 </head>
 <body>
+<div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#fff3cd;color:#664d03;text-align:center;font:600 11px sans-serif;padding:4px">PRIVATE TEST • Real activation charge • Simulated rewards • No withdrawals</div>
 <div class="app">
 
   <!-- LOADER -->
@@ -348,7 +349,7 @@
         <div class="act-reason-icon">🔓</div>
         <div class="act-reason-text">
           <div class="art">Account Activation — Unlock All Surveys</div>
-          <div class="ars">Pay KSh 100 once to unlock all available surveys and start earning daily. Withdrawals are not yet available.</div>
+          <div class="ars">Pay KSh 100 to test unlocking the surveys. Rewards are simulated and withdrawals are not available.</div>
         </div>
       </div>
 
@@ -362,9 +363,9 @@
 
       <div class="act-benefits">
         <div class="ab-title">What you unlock:</div>
-        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>All 25 surveys — earn up to Ksh 1,500/day</span></div>
+        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>All 25 surveys — test access</span></div>
         <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>M-Pesa withdrawals under development</span></div>
-        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>1,000 KSh welcome bonus unlocked</span></div>
+        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>1,000 KSh simulated welcome bonus</span></div>
         <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>New surveys added daily</span></div>
       </div>
 
@@ -374,31 +375,12 @@
 
       <div class="pay-status" id="payStatus"></div>
 
-      <!-- ── ALREADY PAID? ── -->
-      <div class="already-paid-wrap">
-        <button class="already-paid-toggle" onclick="toggleManualVerify()">
-          <span class="apt-left">📱 Already Paid? Verify Manually</span>
-          <span class="apt-arrow" id="aptArrow">▼</span>
-        </button>
-        <div class="manual-verify-box" id="manualVerifyBox">
-          <div class="mv-steps">
-            <span>1. Open your M-Pesa messages</span>
-            <span>2. Find the KSh 100 confirmation SMS</span>
-            <span>3. Long-press → Copy the <strong>entire</strong> message</span>
-            <span>4. Tap the box below and Paste, then click Verify</span>
-          </div>
-          <div class="mv-amount-hint">Expected Amount: KES 100</div>
-          <textarea
-            class="mv-textarea"
-            id="mpesaPasteBox"
-            placeholder="Paste your M-Pesa confirmation message here&#10;&#10;Example: RZS1234567 Confirmed. Ksh100.00 sent to FLEX BS SOLUTIONS..."></textarea>
-          <div class="mv-err" id="mvErr"></div>
-          <button class="mv-verify-btn" onclick="verifyManually()">✓ Verify Payment</button>
-        </div>
-      </div>
+      <p style="font-size:12px;color:#64748b;margin-top:12px">Private development test: real KES 100 charge. Survey balances and rewards are simulated; withdrawals are unavailable.</p>
+      <div class="act-phone-group"><label>Developer API key (private testing only)</label><input class="act-phone-input" id="testApiKey" type="password" autocomplete="off" placeholder="Enter existing API key"></div>
     </div>
   </div>
 
+<div class="modal-backdrop" id="wdModal"><div class="act-modal"><div class="act-modal-handle"></div><div class="act-modal-header"><h2>Withdraw to M-Pesa</h2><button class="act-close" onclick="closeWithdrawModal()">✕</button></div><div class="act-amount-badge"><div class="amt-big" id="wdBalance">0 KSh</div><div class="amt-label">Demo available balance</div></div><div class="act-phone-group"><label>M-Pesa phone number</label><input class="act-phone-input" id="wdPhone" type="tel" style="width:100%"></div><div class="act-phone-group"><label>Withdrawal amount (KES)</label><input class="act-phone-input" id="wdAmount" type="number" min="50" step="1" placeholder="Minimum KES 50" style="width:100%"></div><p style="font-size:12px;color:#64748b;margin:12px 0">Minimum withdrawal: KES 50. Preview only — no funds will be sent or deducted.</p><button class="pay-btn" onclick="previewWithdrawal()">Withdraw Now <span class="mpesa-badge">M-Pesa</span></button></div></div><div id="wdToast" role="status" style="display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#17233b;color:white;padding:13px 18px;border-radius:12px;z-index:99999;text-align:center;width:max-content;max-width:90%;font-size:14px"></div>
   <!-- ===== LANDING ===== -->
   <div class="page active" id="page-landing">
     <div class="green-header"><span>Paid AI Survey</span></div>
@@ -547,10 +529,10 @@
       </div>
 
       <div class="bal-card">
-        <div class="bal-lbl"><span>💰</span> Available Balance</div>
+        <div class="bal-lbl"><span>💰</span> Demo Available Balance</div>
         <div class="bal-amt" id="dBal">0 KSh</div>
         <div class="bal-btns">
-          <button class="bb w">Withdraw</button>
+          <button class="bb w" onclick="openWithdrawModal()">Withdraw</button>
           <button class="bb e">Earn More</button>
         </div>
       </div>
@@ -609,12 +591,12 @@
    PAYHERO CONFIG
 ═══════════════════════════════════════════════ */
 const PAYHERO = {
-  backendUrl:  'https://payhero-api.onrender.com', // Python API on Render
-  amount:      100,
-  liveEnabled: false, // Enable only after real withdrawals and server-side verification are ready.
-  description: 'Account Activation - Paid AI Survey Kenya',
-  tillName:    'FLEX BS SOLUTIONS' // Used for manual M-Pesa message verification
+  backendUrl: 'https://payhero-callback-setup.onrender.com',
+  amount: 100
 };
+let testApiKey = '';
+let paymentBusy = false;
+
 
 /* ═══════════════════════════════════════════════
    STATE
@@ -959,160 +941,69 @@ function startTicker(){
 ═══════════════════════════════════════════════ */
 function openActModal(){
   if(activated) return;
-  document.getElementById('payStatus').className = 'pay-status';
-  document.getElementById('payStatus').innerHTML = '';
-  document.getElementById('payBtn').disabled = false;
-  document.getElementById('payBtn').innerHTML =
-    'Activate Now <span class="mpesa-badge">M-Pesa</span>';
   document.getElementById('actModal').classList.add('show');
 }
-
 function closeActModal(){
   document.getElementById('actModal').classList.remove('show');
-  if(pollTimer){ clearInterval(pollTimer); pollTimer=null; }
 }
-
-/* ═══════════════════════════════════════════════
-   PAYHERO STK PUSH  (matches Python API format)
-═══════════════════════════════════════════════ */
+function normalizeTestPhone(v){
+  let d=String(v||'').replace(/\D/g,'').replace(/^254/,'').replace(/^0/,'');
+  if(!/^[17]\d{8}$/.test(d)) throw Error('Enter a valid Kenyan M-Pesa number.');
+  return '0'+d;
+}
+async function paymentRequest(path,options={}){
+  const r=await fetch(PAYHERO.backendUrl+path,{...options,headers:{...options.headers,'X-API-Key':testApiKey}});
+  const d=await r.json();
+  if(!r.ok) throw Error(d.message||d.error||'Payment server error');
+  return d;
+}
 async function initiatePayment(){
-  if(!PAYHERO.liveEnabled){
-    setPayStatus('waiting', 'Payment collection is disabled during development.');
-    return;
-  }
-  const raw = document.getElementById('actPhone').value.trim();
-  if(!raw || raw.length < 9){
-    alert('Please enter a valid M-Pesa phone number');
-    return;
-  }
-
-  // Format phone → 254XXXXXXXXX  (same as B4A: strip leading 0 then prefix 254)
-  let cleanPhone = raw.replace(/\s|-|\+/g,'');
-  if(cleanPhone.startsWith('0')) cleanPhone = '254' + cleanPhone.substring(1);
-  if(!cleanPhone.startsWith('254')) cleanPhone = '254' + cleanPhone;
-
-  const btn = document.getElementById('payBtn');
-  btn.disabled = true;
-  btn.innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:3px;margin-right:8px;display:inline-block;vertical-align:middle"></div> Sending M-Pesa prompt...';
-
-  setPayStatus('waiting',
-    '<span class="pay-status-spinner"></span> Check your phone for the M-Pesa prompt and enter your PIN...');
-
-  try {
-    // ── Exact payload format from B4A InitiatePaymentAPI ──
-    const res = await fetch(`${PAYHERO.backendUrl}/api/payment/initiate`, {
-      method:  'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        phone:       cleanPhone,
-        amount:      PAYHERO.amount,
-        description: PAYHERO.description
-      })
-    });
-
-    const data = await res.json();
-
-    // ── Response check from B4A: status === "success" ──
-    if(data.status === 'success'){
-      const txCode = data.data && data.data.transaction_code ? data.data.transaction_code : '';
-      console.log('STK Push initiated. Transaction code:', txCode);
-
-      // After 15s automatically open the Already Paid section (same as B4A's ShowManualVerificationPopup)
-      setTimeout(()=>{
-        setPayStatus('waiting',
-          '<span class="pay-status-spinner"></span> Still waiting... If you already paid, use "Already Paid? Verify Manually" below.');
-        // Auto-open the manual verify box
-        const box = document.getElementById('manualVerifyBox');
-        const arrow = document.getElementById('aptArrow');
-        if(box && !box.classList.contains('show')){
-          box.classList.add('show');
-          arrow.classList.add('open');
-        }
-      }, 15000);
-
-    } else {
-      throw new Error(data.message || 'Payment initiation failed');
+  if(paymentBusy||activated) return;
+  const btn=document.getElementById('payBtn');
+  const status=(type,msg)=>{const e=document.getElementById('payStatus');e.className='pay-status '+type;e.textContent=msg;};
+  try{
+    const phone=normalizeTestPhone(document.getElementById('actPhone').value);
+    const uid=normalizeTestPhone(user.phone);
+    testApiKey=document.getElementById('testApiKey').value.trim();
+    if(!testApiKey) throw Error('Enter your developer API key.');
+    paymentBusy=true;btn.disabled=true;
+    const key='pais_pending_activation_'+uid;
+    let ref=localStorage.getItem(key);
+    if(!ref){
+      if(!confirm('Private test: send a real KES 100 M-Pesa payment prompt to '+phone+'?')) return;
+      status('waiting','Sending M-Pesa prompt...');
+      const d=await paymentRequest('/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid,phone,amount:100})});
+      if(!d.success||!d.reference) throw Error(d.message||'Payment request not accepted.');
+      ref=d.reference;localStorage.setItem(key,ref);
     }
-
-  } catch(err){
-    console.error('Payment error:', err);
-    setPayStatus('failed', '⚠️ Could not reach payment server. Use "Already Paid?" below if you paid, or retry.');
-    btn.disabled = false;
-    btn.innerHTML = 'Retry Payment <span class="mpesa-badge">M-Pesa</span>';
-    // Auto-open manual verify on error too
-    const box = document.getElementById('manualVerifyBox');
-    const arrow = document.getElementById('aptArrow');
-    if(box && !box.classList.contains('show')){
-      box.classList.add('show');
-      arrow.classList.add('open');
+    for(let n=1;n<=40;n++){
+      status('waiting','Check your M-Pesa prompt. Confirming payment ('+n+'/40)...');
+      await new Promise(r=>setTimeout(r,3000));
+      let d;try{d=await paymentRequest('/status/'+encodeURIComponent(ref));}catch(e){continue;}
+      const state=String(d.state||'PENDING').toUpperCase();
+      if(state==='COMPLETED'){
+        if(d.amount!=null&&Number(d.amount)!==100) throw Error('Payment amount mismatch.');
+        localStorage.removeItem(key);onPaymentSuccess();return;
+      }
+      if(state==='FAILED'){localStorage.removeItem(key);throw Error('Payment failed or was cancelled.');}
     }
-  }
+    status('waiting','Confirmation pending. Click Check Payment to resume; do not pay again.');
+  }catch(e){status('failed',e.message);}
+  finally{paymentBusy=false;btn.disabled=activated;btn.textContent=activated?'Activated':(user&&localStorage.getItem('pais_pending_activation_'+String(user.phone||'').replace(/\D/g,'').replace(/^254/,'0'))?'Check Payment':'Activate Now');}
 }
-
-/* ═══════════════════════════════════════════════
-   MANUAL VERIFICATION  (matches B4A VerifyMpesaMessage)
-═══════════════════════════════════════════════ */
-function toggleManualVerify(){
-  const box   = document.getElementById('manualVerifyBox');
-  const arrow = document.getElementById('aptArrow');
-  box.classList.toggle('show');
-  arrow.classList.toggle('open');
+function openWithdrawModal(){
+  document.getElementById('wdBalance').textContent=document.getElementById('dBal').textContent;
+  document.getElementById('wdPhone').value=String(user?.phone||'').replace(/\D/g,'').replace(/^254/,'0');
+  document.getElementById('wdAmount').value='';
+  document.getElementById('wdModal').classList.add('show');
 }
-
-function verifyManually(){
-  if(!PAYHERO.liveEnabled){
-    showMvErr('Payment verification is disabled during development.');
-    return;
-  }
-  const message = document.getElementById('mpesaPasteBox').value.trim();
-  const errEl   = document.getElementById('mvErr');
-  errEl.style.display = 'none';
-
-  if(!message){
-    showMvErr('Please paste your M-Pesa confirmation message first.');
-    return;
-  }
-
-  const msgLower   = message.toLowerCase();
-  const tillLower  = PAYHERO.tillName.toLowerCase();
-  const amountStr  = String(PAYHERO.amount); // "100"
-
-  // ── Check 1: till name present (case-insensitive) ──
-  //if(!msgLower.includes(tillLower)){
-  //  showMvErr('This message is not for our till. Please use the correct M-Pesa SMS.');
-  //  return;
-  //}
-
-  // ── Check 2: amount present in multiple formats (same as B4A) ──
-  const amountFound =
-    msgLower.includes('ksh' + amountStr + '.00') ||
-    msgLower.includes('ksh ' + amountStr + '.00') ||
-    msgLower.includes(amountStr + '.00') ||
-    msgLower.includes('ksh' + amountStr) ||
-    msgLower.includes('ksh ' + amountStr);
-
-  if(!amountFound){
-    showMvErr(`Payment amount does not match. Expected: KES ${amountStr}`);
-    return;
-  }
-
-  // ── Check 3: confirmation keywords (same as B4A) ──
-  if(!msgLower.includes('confirmed') && !msgLower.includes('sent')){
-    showMvErr("This doesn't look like a valid M-Pesa confirmation message.");
-    return;
-  }
-
-  // ── All checks passed ──
-  console.log('MANUAL VERIFICATION SUCCESSFUL — Till:', PAYHERO.tillName, '| Amount: KES', amountStr);
-  onPaymentSuccess();
+function closeWithdrawModal(){document.getElementById('wdModal').classList.remove('show');}
+let wdToastTimer;
+function previewWithdrawal(){
+  const t=document.getElementById('wdToast');
+  t.textContent='Withdrawal feature is coming soon';t.style.display='block';
+  clearTimeout(wdToastTimer);wdToastTimer=setTimeout(()=>t.style.display='none',3500);
 }
-
-function showMvErr(msg){
-  const el = document.getElementById('mvErr');
-  el.textContent = msg;
-  el.style.display = 'block';
-}
-
 function onPaymentSuccess(){
   activated = true;
   localStorage.setItem('pais_activated','true');
