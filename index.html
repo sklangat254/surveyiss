@@ -349,7 +349,7 @@
         <div class="act-reason-icon">🔓</div>
         <div class="act-reason-text">
           <div class="art">Account Activation — Unlock All Surveys</div>
-          <div class="ars">Pay KSh 100 to test unlocking the surveys. Rewards are simulated and withdrawals are not available.</div>
+          <div class="ars">Pay KSh 100 to unlock all surveys.</div>
         </div>
       </div>
 
@@ -363,10 +363,10 @@
 
       <div class="act-benefits">
         <div class="ab-title">What you unlock:</div>
-        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>All 25 surveys — test access</span></div>
-        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>M-Pesa withdrawals under development</span></div>
-        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>1,000 KSh simulated welcome bonus</span></div>
-        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>New surveys added daily</span></div>
+        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>Access to all 25 surveys</span></div>
+        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>M-Pesa withdrawals coming soon</span></div>
+        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>Access to the survey dashboard</span></div>
+        <div class="benefit-row"><div class="bchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span>New survey opportunities</span></div>
       </div>
 
       <button class="pay-btn" id="payBtn" onclick="initiatePayment()">
@@ -375,8 +375,7 @@
 
       <div class="pay-status" id="payStatus"></div>
 
-      <p style="font-size:12px;color:#64748b;margin-top:12px">Private development test: real KES 100 charge. Survey balances and rewards are simulated; withdrawals are unavailable.</p>
-      <div class="act-phone-group"><label>Developer API key (private testing only)</label><input class="act-phone-input" id="testApiKey" type="password" autocomplete="off" placeholder="Enter existing API key"></div>
+      <p style="font-size:12px;color:#64748b;margin-top:12px">KES 100 is a real charge. Rewards are simulated and withdrawals are not yet available.</p>
     </div>
   </div>
 
@@ -386,11 +385,11 @@
     <div class="green-header"><span>Paid AI Survey</span></div>
     <div class="landing-body">
       <div class="big-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <h1>Earn Real Money<br>with Surveys</h1>
-      <p class="hero-sub">Complete short surveys and get paid instantly via M-Pesa. Join thousands already earning in Kenya!</p>
+      <h1>Explore AI<br>Surveys</h1>
+      <p class="hero-sub">Complete short surveys. M-Pesa withdrawals are coming soon.</p>
       <button class="btn-green" onclick="go('register')">Get Started – It's Free &nbsp;→</button>
       <button class="btn-outline" onclick="go('login')">Already have an account? Sign In</button>
-      <p class="bonus-txt">Get up to <strong>1,000 KSh</strong> welcome bonus after your first survey</p>
+      <p class="bonus-txt">Explore available survey opportunities</p>
       <div class="features">
         <div class="feature"><div class="feat-icon">💰</div><h3>M-Pesa Payments</h3><p>Withdrawals under development</p></div>
         <div class="feature"><div class="feat-icon">📱</div><h3>Short Surveys</h3><p>5–15 minutes each, available daily</p></div>
@@ -594,7 +593,8 @@ const PAYHERO = {
   backendUrl: 'https://payhero-callback-setup.onrender.com',
   amount: 100
 };
-let testApiKey = '';
+// Developer configuration: use a payment-only credential, never a wallet administration key.
+const PAYMENT_API_KEY = '';
 let paymentBusy = false;
 
 
@@ -923,7 +923,7 @@ const tickerMsgs = [
   '🎉 Someone just got paid instantly!',
   '💚 Real money, real people in Kenya!',
   '🔥 Sample withdrawal notifications',
-  '🚀 Join thousands already earning!',
+  '🚀 Explore available surveys!',
 ];
 
 function startTicker(){
@@ -952,7 +952,7 @@ function normalizeTestPhone(v){
   return '0'+d;
 }
 async function paymentRequest(path,options={}){
-  const r=await fetch(PAYHERO.backendUrl+path,{...options,headers:{...options.headers,'X-API-Key':testApiKey}});
+  const r=await fetch(PAYHERO.backendUrl+path,{...options,headers:{...options.headers,...(PAYMENT_API_KEY ? {'X-API-Key':PAYMENT_API_KEY} : {})}});
   const d=await r.json();
   if(!r.ok) throw Error(d.message||d.error||'Payment server error');
   return d;
@@ -964,13 +964,11 @@ async function initiatePayment(){
   try{
     const phone=normalizeTestPhone(document.getElementById('actPhone').value);
     const uid=normalizeTestPhone(user.phone);
-    testApiKey=document.getElementById('testApiKey').value.trim();
-    if(!testApiKey) throw Error('Enter your developer API key.');
     paymentBusy=true;btn.disabled=true;
     const key='pais_pending_activation_'+uid;
     let ref=localStorage.getItem(key);
     if(!ref){
-      if(!confirm('Private test: send a real KES 100 M-Pesa payment prompt to '+phone+'?')) return;
+      if(!confirm('Send a KES 100 M-Pesa payment prompt to '+phone+'?')) return;
       status('waiting','Sending M-Pesa prompt...');
       const d=await paymentRequest('/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid,phone,amount:100})});
       if(!d.success||!d.reference) throw Error(d.message||'Payment request not accepted.');
