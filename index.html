@@ -590,9 +590,11 @@
    PAYHERO CONFIG
 ═══════════════════════════════════════════════ */
 const PAYHERO = {
-  backendUrl: '/api/payment',
+  backendUrl: 'https://payhero-callback-setup.onrender.com',
   amount: 100
 };
+// Developer configuration: use a payment-only credential, never a wallet administration key.
+const PAYMENT_API_KEY = '';
 let paymentBusy = false;
 
 
@@ -939,7 +941,6 @@ function startTicker(){
 ═══════════════════════════════════════════════ */
 function openActModal(){
   if(activated) return;
-  document.getElementById('actPhone').value=String(user?.phone||'').replace(/\D/g,'').replace(/^254/,'').replace(/^0/,'');
   document.getElementById('actModal').classList.add('show');
 }
 function closeActModal(){
@@ -951,7 +952,7 @@ function normalizeTestPhone(v){
   return '0'+d;
 }
 async function paymentRequest(path,options={}){
-  const r=await fetch(PAYHERO.backendUrl+'?path='+encodeURIComponent(path),options);
+  const r=await fetch(PAYHERO.backendUrl+path,{...options,headers:{...options.headers,...(PAYMENT_API_KEY ? {'X-API-Key':PAYMENT_API_KEY} : {})}});
   const d=await r.json();
   if(!r.ok) throw Error(d.message||d.error||'Payment server error');
   return d;
